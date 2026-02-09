@@ -1,0 +1,240 @@
+0. 이 프로젝트의 본질 (한 줄 정의)
+
+기업의 실제 기술역량을 웹 + 레포 + JD에서 추론하여
+"진짜 요구역량 벡터DB"를 만드는 시스템
+
+즉 단순 크롤링 프로젝트 아님
+AI 리서치 자동화 + 역량 추론 엔진
+
+1. 전체 아키텍처 (팀개발 기준)
+Layer 1 — 데이터 수집
+A. 기업 공식사이트
+ - 솔루션 페이지
+ - 기술블로그
+ - 프로덕트 페이지
+
+B. GitHub / 레포
+ - org repo
+ - 스타 repo
+ - 공모전 repo
+
+C. 채용 JD
+
+
+↓
+
+Layer 2 — 중간 산출물 생성 (핵심)
+
+각 소스에서 바로 역량 뽑지 말고
+중간 스키마 산출
+
+↓
+
+Layer 3 — LLM 추론 (Solar)
+
+요구역량 정의
+
+기술 중요도 추론
+
+실제 vs JD 비교
+
+↓
+
+Layer 4 — 최종 산출물
+기업 요구역량 벡터DB (json)
+
+2. 핵심: "중간 산출물" 구조 설계
+
+회의에서 나온 방향 아주 좋음
+이걸 제대로 해야 LLM 성능 올라감
+
+(1) 솔루션 페이지 분석
+크롤링 대상
+
+제품 설명
+
+기능 설명
+
+아키텍처 설명
+
+고객 사례
+
+사용 기술
+
+중간산출물 schema
+{
+ company: "",
+ product: "",
+ domain: "ai/fintech/logistics",
+
+ core_features: [],
+ tech_keywords: [],
+ architecture_keywords: [],
+ business_keywords: [],
+ target_customer: [],
+
+ inferred_stack: [],
+ inferred_role: []
+}
+
+
+LLM(Solar)에게 바로 역량 뽑게 하지 말고
+→ 기술 단서만 추출
+
+(2) 기술블로그 분석
+
+여기 핵심이다
+기업 실제 기술력 = 기술블로그
+
+추출 대상
+
+사용 기술스택
+
+성능개선 사례
+
+아키텍처
+
+ML pipeline
+
+트러블슈팅
+
+중간산출물
+{
+ post_title: "",
+ tech_stack: [],
+ problem_type: [],
+ solution_type: [],
+ scale: "대용량/실시간",
+ difficulty: "low/mid/high",
+ inferred_engineer_role: []
+}
+
+(3) 프로덕션/서비스 페이지
+
+여기서 얻는 것:
+
+실제 운영 기술
+
+infra
+
+pipeline
+
+scale
+
+schema
+{
+ service_name:"",
+ platform_type:"",
+ real_time: true/false,
+ data_scale:"",
+ ai_usage:"",
+ backend_stack:[],
+ infra_stack:[]
+}
+
+(4) GitHub 분석 (매우 중요)
+
+회의 내용 반영
+
+함수 중요도
+import
+조율자 함수
+dependency
+
+레포 중간 산출물
+{
+ repo:"",
+ main_language:"",
+ framework:[],
+ architecture_pattern:[],
+ key_libraries:[],
+ 
+
+ core_modules:[],
+ orchestrator_functions:[],
+ dependency_depth:[],
+ code_complexity:"",
+ test_presence:true/false
+}
+
+3. Solar LLM 추론 파트 (핵심)
+
+여기서 진짜 차별화됨
+
+LLM은
+텍스트 요약용이 아니라
+"기업 요구역량 추론용"
+
+추론 1 — 기업 실제 요구역량 생성
+
+입력:
+
+솔루션 중간산출물
+
+블로그 중간산출물
+
+레포 중간산출물
+
+출력:
+
+{
+ company:"",
+ real_required_skills:[
+   {skill:"", level:"상/중/하", evidence:"블로그/레포"}
+ ],
+ preferred_role:[
+   "ml engineer",
+   "backend",
+   "ai engineer"
+ ]
+}
+
+추론 2 — JD vs 실제역량 비교
+
+입력:
+
+JD
+
+실제역량
+
+출력:
+
+{
+ missing_from_jd:[],
+ over_specified:[],
+ real_focus:[]
+}
+
+
+이거 나오면
+취준생용 서비스 가능
+HR용 SaaS 가능
+
+4. 벡터DB 최종 산출물 구조
+
+최종 목표 맞지?
+
+company_skill_vector.json
+
+
+구조:
+
+{
+ company:"",
+ industry:"",
+ tech_vector:[],
+ role_vector:[],
+ architecture_vector:[],
+ hiring_signal_vector:[]
+}
+
+
+이걸
+
+pinecone
+
+qdrant
+
+chroma
+
+넣으면 끝

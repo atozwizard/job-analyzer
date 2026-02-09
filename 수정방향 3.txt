@@ -1,0 +1,315 @@
+0️⃣ 지금 프로젝트 상태 진단 (냉정)
+
+현재 구조: 좋은 연구용 프로토타입
+하지만 아직 실전 취업전략 엔진 단계는 아님.
+
+이유:
+
+영역	상태
+기업 분석	얕음 (검색요약 수준)
+코드 분석	구조 좋음
+JD 매칭	없음
+요구역량 정의	없음
+중간 산출물	없음
+vectorDB	없음
+Solar 활용	일부만
+
+즉 지금은
+
+“분석 리포트 생성기”
+
+너가 만들려는건
+
+취업 전략 추론 엔진
+
+완전히 다름.
+
+1️⃣ 핵심 방향 (너 회의록 기반)
+
+회의록 핵심:
+
+세부 요구역량 정의 →
+각 소스에서 추출 →
+중간산출물 →
+최종 역량 매칭 →
+vector DB
+
+이거 정확함.
+
+이걸 시스템으로 바꾸면:
+
+[웹DFS] → 
+[기업지식 구조화] → 
+[세부 요구역량 추출] → 
+[JD 매칭] →
+[코드 역량 매칭] →
+[Gap 분석] →
+[전략 생성]
+
+2️⃣ 웹 스크래핑 확장 설계 (가장 중요)
+
+지금 문제:
+
+Tavily 검색 → 일반 페이지 → LLM 요약
+
+이건 너무 얕음.
+
+너가 원하는건:
+
+공식 기술블로그
+솔루션 페이지
+프로덕션 페이지
+고객사 구축사례
+
+이걸 DFS 그래프 탐색해야 함.
+
+✔ 기업 DFS 크롤링 구조 (필수)
+
+새 모듈 만들자:
+
+enterprise_crawler.py
+
+탐색 대상 우선순위
+1. official site
+2. tech blog
+3. engineering blog
+4. solution pages
+5. product pages
+6. case study
+7. github org
+8. docs site
+
+BFS + DFS 혼합
+
+깊이 2~3 제한
+
+root (company)
+ ├ tech blog
+ │   ├ article
+ │   ├ article
+ ├ solutions
+ │   ├ fintech
+ │   ├ ai
+ ├ product
+ │   ├ architecture
+ │   ├ stack
+
+✔ 페이지 스키마 추출 (회의록 핵심)
+
+각 페이지 → JSON 변환
+
+예시 schema
+{
+ "source": "tech_blog",
+ "company": "",
+ "url": "",
+ "title": "",
+ "tech_stack": [],
+ "domain": [],
+ "products": [],
+ "architecture_keywords": [],
+ "engineering_values": [],
+ "required_skills": [],
+ "hiring_signals": []
+}
+
+
+LLM은 raw html 받으면 안됨
+→ 반드시 structured input
+
+3️⃣ Solar LLM 추론 강화 (중요)
+
+지금은 단순 요약.
+
+너가 원하는건:
+
+"세부 요구역량 추출"
+
+이건 prompt 바꿔야 됨.
+
+✔ Solar 추론 모드 분리
+
+LLM 4종류로 나눠라.
+
+1. page analyzer
+
+각 페이지 → 역량 추출
+
+이 페이지에서 추론 가능한
+실제 필요 기술역량을
+추정하라.
+
+
+출력:
+
+backend skill
+
+infra skill
+
+ai skill
+
+collaboration
+
+architecture
+
+2. company competency builder
+
+모든 페이지 종합
+
+→ 기업 요구역량 정의
+
+이 회사가 실제로 요구하는
+엔지니어 역량을 정의하라
+
+3. JD analyzer
+
+JD → 요구역량 구조화
+
+JD 텍스트 → skill graph
+
+4. gap analyzer
+JD vs 실제기업역량 vs 코드
+
+
+이게 핵심.
+
+4️⃣ GitHub 분석 강화 (회의록 반영)
+
+회의록 핵심:
+
+기술적 중요 함수
+조율자 함수
+의존성
+import 기준
+비즈니스 로직 집중 함수
+
+이건 매우 좋은 방향.
+
+✔ 중요도 계산 로직 추가
+
+analysis_utils.py 확장
+
+중요 함수 탐지
+
+점수 계산:
+
+score =
+import 사용량 +
+다른 함수 호출수 +
+파일 중심성 +
+비즈니스 키워드 +
+entrypoint 여부
+
+
+예:
+
+main.py
+api.py
+service.py
+orchestrator.py
+
+
+이런 파일 중심.
+
+✔ 조율자(orchestrator) 함수 찾기
+
+조건:
+
+여러 모듈 import
+
+여러 함수 호출
+
+return 구조 복잡
+
+pipeline 역할
+
+이건 LLM에게 맡기지 말고
+정적분석 + LLM 혼합
+
+5️⃣ 중간 산출물 구조 (회의록 핵심)
+
+이거 반드시 필요.
+
+Stage1: raw company knowledge
+company_raw.json
+
+Stage2: structured company skill map
+company_skill_graph.json
+
+Stage3: jd skill map
+jd_skill_graph.json
+
+Stage4: repo skill map
+repo_skill_graph.json
+
+Stage5: final
+match_result.json
+
+6️⃣ VectorDB 구조 (중요)
+
+회의록 말한거 정확.
+
+최종 산출:
+
+vectorDB json
+
+추천:
+
+/vector/company/
+/vector/jd/
+/vector/repo/
+
+
+각 chunk:
+
+text
+source
+skill_tag
+importance
+embedding
+
+7️⃣ Solar 안쓰는 문제
+
+현재 코드:
+
+self.llm = ChatUpstage(model="solar-pro")
+
+
+→ 일부 노드만 사용
+
+하지만 너가 원하는건:
+
+모든 추론 Solar 기반
+
+수정
+
+모든 분석 노드에서 Solar 사용:
+
+page analyzer
+
+competency builder
+
+repo analyzer
+
+gap analyzer
+
+8️⃣ Antigravity 넣을 구조
+
+Antigravity는
+
+“결정형 에이전트 시스템”
+
+이 프로젝트 매우 잘 맞음.
+
+구조:
+
+crawler agent
+company brain
+repo brain
+jd brain
+matcher
+strategy generator
+
+
+멀티 에이전트로 분리해야
+Antigravity에서 폭발함.

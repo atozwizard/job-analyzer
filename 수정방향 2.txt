@@ -1,0 +1,99 @@
+3️⃣ 아키텍처 (팀개발용으로 재설계)
+
+지금 코드 = monolith
+
+팀개발 = 반드시 분리.
+
+구조
+/core
+ crawler
+ llm_engine
+ repo_analyzer
+ jd_analyzer
+ matcher
+
+/pipeline
+ agent_graph
+
+/storage
+ vector_db
+ json_db
+
+/api
+ fastapi
+
+/frontend
+
+4️⃣ 역할 분리 안하면 생기는 문제
+
+지금 구조 그대로 팀 붙이면:
+
+코드 충돌
+
+LLM 프롬프트 꼬임
+
+크롤러 지옥
+
+토큰 비용 폭발
+
+100% 발생.
+
+그래서
+지금이 리팩토링 타이밍이다.
+
+5️⃣ 🔥 가장 먼저 만들 것 (팀 시작용)
+"기업 요구역량 엔진 v1"
+
+이게 핵심이다.
+
+팀원들에게 이렇게 말해:
+
+우리는 채용공고 분석 서비스가 아니라
+기업 요구역량 추론 엔진을 만든다
+
+6️⃣ 실제 팀개발 로드맵 (현실적)
+Phase 1 (2주)
+크롤링 강화
+
+기업 tech blog DFS
+
+solution page DFS
+
+product page
+
+github org
+
+출력:
+
+company_raw.json
+
+Phase 2 (2주)
+Solar 추론 엔진
+
+page → 요구역량 추출
+
+출력:
+
+company_skill_graph.json
+
+Phase 3 (2주)
+repo 분석 강화
+
+orchestrator 탐지
+
+중요 함수 점수
+
+의존성 맵
+
+출력:
+
+repo_skill_graph.json
+
+Phase 4 (2주)
+매칭 엔진
+JD vs 기업 vs 코드
+
+
+출력:
+
+final_match.json
